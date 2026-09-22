@@ -32,7 +32,13 @@ EXPOSE 8000
 # Migrations run at start rather than in the image build, because the database
 # is not reachable at build time. `alembic upgrade head` is idempotent, so a
 # restart or a second replica is harmless.
+# chmod here as well as in git: Git on Windows does not reliably carry the
+# executable bit, and without it the container dies with "permission denied"
+# before a single line of the entrypoint runs.
 COPY --chown=raise:raise docker-entrypoint.sh /usr/local/bin/docker-entrypoint.sh
+USER root
+RUN chmod 755 /usr/local/bin/docker-entrypoint.sh
+USER raise
 ENTRYPOINT ["/usr/local/bin/docker-entrypoint.sh"]
 CMD ["uvicorn", "app.main:create_app", "--factory", \
      "--host", "0.0.0.0", "--port", "8000", \

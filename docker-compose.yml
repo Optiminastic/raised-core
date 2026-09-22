@@ -1,0 +1,72 @@
+name: raise
+
+services:
+  db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: raise
+      POSTGRES_PASSWORD: raise_local_password
+      POSTGRES_DB: raise
+      TZ: UTC
+      PGTZ: UTC
+    ports:
+      - "5545:5432"
+    volumes:
+      - raise_db_data:/var/lib/postgresql/data
+      - ./docker/postgres/init:/docker-entrypoint-initdb.d:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U raise -d raise"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  adminer:
+    image: adminer:latest
+    ports:
+      - "8082:8080"
+    depends_on:
+      - db
+
+  # S3-compatible storage for attachments. Local-only credentials; console at http://localhost:9001.
+  # MinIO no longer publishes images to Docker Hub, so the image comes from quay.io.
+  minio:
+    image: quay.io/minio/minio:RELEASE.2025-09-07T16-13-09Z
+    command: ["server", "/data", "--console-address", ":9001"]
+    environment:
+      MINIO_ROOT_USER: raise_minio
+      MINIO_ROOT_PASSWORD: raise_minio_local_password
+      TZ: UTC
+    ports:
+      - "127.0.0.1:9000:9000"
+      - "127.0.0.1:9001:9001"
+    volumes:
+      - raise_minio_data:/data
+    healthcheck:
+      test: ["CMD", "mc", "ready", "local"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  # One-shot: creates the private attachments bucket, then exits.
+  minio-init:
+    image: quay.io/minio/mc:RELEASE.2025-08-13T08-35-41Z
+    environment:
+      MC_HOST_local: http://raise_minio:raise_minio_local_password@minio:9000
+    command: ["mb", "--ignore-existing", "local/raise-attachments"]
+    restart: "no"
+    depends_on:
+      minio:
+        condition: service_healthy
+
+  # Captures every outgoing email locally. SMTP on 1025, inbox at http://localhost:8025.
+  mailpit:
+    image: axllent/mailpit:v1.31.1
+    environment:
+      TZ: UTC
+    ports:
+      - "127.0.0.1:1025:1025"
+      - "127.0.0.1:8025:8025"
+
+volumes:
+  raise_db_data:
+  raise_minio_data:

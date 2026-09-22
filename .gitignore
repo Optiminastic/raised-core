@@ -1,0 +1,19 @@
+# Python
+__pycache__/
+*.pyc
+.venv/
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+
+# Environment
+.env
+.env.local
+# Any variant: .env.bak, .env.production, .env.20260922 and so on. A bare
+# `.env` pattern does not match those, and a stray backup carries real secrets.
+.env.*
+!.env.example
+
+# OS
+.DS_Store
+Thumbs.db

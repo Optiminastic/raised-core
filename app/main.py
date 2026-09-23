@@ -12,6 +12,7 @@ from app.api.routes import (
     auth,
     board,
     comments,
+    directory,
     health,
     internal,
     notifications,
@@ -107,6 +108,7 @@ def build_api_router() -> APIRouter:
     router.include_router(auth.router)
     router.include_router(internal.router)
     router.include_router(users.router)
+    router.include_router(directory.router)
     router.include_router(projects.router)
     router.include_router(tickets.router)
     router.include_router(comments.router)

@@ -43,6 +43,8 @@ OPTIONAL_INTEGRATION_FIELDS = (
     "oidc_client_secret",
     "oidc_redirect_uri",
     "internal_api_secret",
+    "directory_base_url",
+    "directory_api_secret",
 )
 
 
@@ -118,6 +120,11 @@ class Settings(BaseSettings):
     # Shared secret for /api/internal/*, called by Optiminastic ID on offboarding.
     # Unset means those endpoints answer 503, never an open door.
     internal_api_secret: SecretStr | None = None
+
+    # id-sync, the shared directory service. When unset, the Users page falls
+    # back to showing only local (signed-in) users.
+    directory_base_url: str | None = None
+    directory_api_secret: SecretStr | None = None
     tech_lead_email: str = Field(min_length=3)
     frontend_origin: str = "http://localhost:3002"
 

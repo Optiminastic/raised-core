@@ -110,7 +110,11 @@ def list_directory(
                 name=e.name,
                 designation=e.designation,
                 department=e.department,
-                is_active=e.is_active,
+                # In Raise, "active" means active IN RAISE, not employed at the
+                # company: someone who has never signed in to Raise (no local user
+                # row) is Inactive here, regardless of their Circle status. Circle's
+                # employment status (e.is_active) is intentionally not used.
+                is_active=bool(u and u.status.value == "active"),
                 has_raise_account=u is not None,
                 is_tech_lead=bool(u and u.is_tech_lead),
                 last_login_at=u.last_login_at if u else None,

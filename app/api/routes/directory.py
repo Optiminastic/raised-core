@@ -40,6 +40,11 @@ class DirectoryPersonOut(BaseModel):
     has_raise_account: bool
     is_tech_lead: bool
     last_login_at: UtcDateTime | None
+    # The Raise user id and raw account status, present only for people with a
+    # Raise account. They let the Users page act on a person (make tech lead /
+    # deactivate) via PATCH /users/{raise_user_id}; null for everyone else.
+    raise_user_id: str | None = None
+    raise_status: str | None = None
 
 
 
@@ -73,6 +78,8 @@ def list_directory(
                 has_raise_account=True,
                 is_tech_lead=u.is_tech_lead,
                 last_login_at=u.last_login_at,
+                raise_user_id=str(u.id),
+                raise_status=u.status.value,
             )
             for u in local
         ]
@@ -90,6 +97,7 @@ def list_directory(
                 name=u.display_name, designation=None, department=None,
                 is_active=u.status.value == "active", has_raise_account=True,
                 is_tech_lead=u.is_tech_lead, last_login_at=u.last_login_at,
+                raise_user_id=str(u.id), raise_status=u.status.value,
             )
             for u in local
         ]
@@ -118,6 +126,8 @@ def list_directory(
                 has_raise_account=u is not None,
                 is_tech_lead=bool(u and u.is_tech_lead),
                 last_login_at=u.last_login_at if u else None,
+                raise_user_id=str(u.id) if u else None,
+                raise_status=u.status.value if u else None,
             )
         )
     people.sort(key=lambda p: (p.name or p.email).lower())
